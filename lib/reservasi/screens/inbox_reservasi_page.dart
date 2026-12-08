@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nebengkui_mobile/reservasi/models/reservasi.dart';
 import 'package:nebengkui_mobile/reservasi/screens/chat_detail_page.dart';
 import 'package:nebengkui_mobile/reservasi/services/reservasi_service.dart';
+import 'package:nebengkui_mobile/reservasi/widgets/reservasi_avatar.dart';
 import 'package:nebengkui_mobile/widgets/left_drawer.dart';
 
 class InboxReservasiPage extends StatefulWidget {
@@ -12,6 +13,9 @@ class InboxReservasiPage extends StatefulWidget {
 }
 
 class _InboxReservasiPageState extends State<InboxReservasiPage> {
+  static const Color _primaryPurple = Color(0xFF5400E8);
+  static const Color _mapTeal = Color(0xFF0D7A6B);
+
   final ReservasiService _service = ReservasiService();
   Future<List<Reservasi>>? _reservasiFuture;
   bool _includeAll = true;
@@ -109,12 +113,11 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Placeholder tampilan ketika token autentikasi dari modul `users` belum tersedia
     if (!ReservasiTeamPlaceholder.isAuthenticated) {
       return Scaffold(
         appBar: AppBar(
           title: const Text('Reservasi & Obrolan'),
-          backgroundColor: Colors.indigo,
+          backgroundColor: _primaryPurple,
           foregroundColor: Colors.white,
         ),
         drawer: const LeftDrawer(),
@@ -124,7 +127,7 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.lock_outline, size: 64, color: Colors.indigo),
+                const Icon(Icons.lock_outline, size: 64, color: _primaryPurple),
                 const SizedBox(height: 16),
                 const Text(
                   'Sesi login belum tersedia.\n'
@@ -134,7 +137,7 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
+                    backgroundColor: _primaryPurple,
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () async {
@@ -156,23 +159,26 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Reservasi & Obrolan'),
-        backgroundColor: Colors.indigo,
+        backgroundColor: _primaryPurple,
         foregroundColor: Colors.white,
         actions: [
-          TextButton.icon(
-            onPressed: () {
-              setState(() {
-                _includeAll = !_includeAll;
-                _loadData();
-              });
-            },
-            icon: Icon(
-              _includeAll ? Icons.filter_list_off : Icons.filter_list,
-              color: Colors.white,
-            ),
-            label: Text(
-              _includeAll ? 'Semua' : 'Aktif',
-              style: const TextStyle(color: Colors.white),
+          Padding(
+            padding: const EdgeInsets.only(right: 28),
+            child: TextButton.icon(
+              onPressed: () {
+                setState(() {
+                  _includeAll = !_includeAll;
+                  _loadData();
+                });
+              },
+              icon: Icon(
+                _includeAll ? Icons.filter_list_off : Icons.filter_list,
+                color: Colors.white,
+              ),
+              label: Text(
+                _includeAll ? 'Semua' : 'Aktif',
+                style: const TextStyle(color: Colors.white),
+              ),
             ),
           ),
         ],
@@ -233,7 +239,15 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
               itemBuilder: (context, index) {
                 final item = items[index];
                 final isDriver = item.isDriver(currentUsername);
-                final partnerName = item.partnerTitle(currentUsername);
+                final partnerRawUsername = item.partnerUsername(
+                  currentUsername,
+                );
+                final partnerTitle = item.partnerTitle(currentUsername);
+                final partnerAvatarUrl =
+                    ReservasiTeamPlaceholder.resolveProfilePhotoUrl(
+                      partnerRawUsername,
+                      apiPhotoUrl: item.partnerFotoUrl(currentUsername),
+                    );
                 final isBusy = _processingId == item.id;
 
                 return Card(
@@ -244,17 +258,23 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            ReservasiAvatar(
+                              username: partnerRawUsername,
+                              imageUrl: partnerAvatarUrl,
+                              radius: 20,
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                partnerName,
+                                partnerTitle,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Chip(
                               label: Text(
                                 item.status,
@@ -267,13 +287,12 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         Text('Rute: ${item.ruteLabel}'),
-                        Text('Titik Jemput: ${item.titikJemput}'),
+                        Text('Titik Jemput: ${item.effectiveTitikJemput}'),
                         Text('Waktu: ${item.formattedWaktuJemput}'),
                         const SizedBox(height: 12),
                         Wrap(
-                          alignment: WrapAlignment.end,
                           spacing: 8,
                           runSpacing: 8,
                           children: [
@@ -319,7 +338,14 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
                                         MaterialPageRoute(
                                           builder: (context) => ChatDetailPage(
                                             reservasiId: item.id,
-                                            partnerName: partnerName,
+                                            partnerName: partnerTitle,
+                                            partnerUsername: partnerRawUsername,
+                                            partnerAvatarUrl: partnerAvatarUrl,
+                                            titikJemput:
+                                                item.effectiveTitikJemput,
+                                            destination: item.destination,
+                                            formattedWaktuJemput:
+                                                item.formattedWaktuJemput,
                                             isReadOnly:
                                                 item.status == 'SELESAI',
                                           ),
@@ -336,6 +362,21 @@ class _InboxReservasiPageState extends State<InboxReservasiPage> {
                                     ? 'Buka Obrolan'
                                     : 'Chat Terkunci',
                               ),
+                            ),
+                            ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _mapTeal,
+                                foregroundColor: Colors.white,
+                              ),
+                              onPressed: () =>
+                                  ReservasiTeamPlaceholder.openMapScreen(
+                                    context,
+                                    titikJemput: item.effectiveTitikJemput,
+                                    destination: item.destination,
+                                    reservasiId: item.id,
+                                  ),
+                              icon: const Icon(Icons.map_outlined),
+                              label: const Text('Buka Peta'),
                             ),
                           ],
                         ),

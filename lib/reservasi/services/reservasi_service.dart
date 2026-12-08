@@ -1,15 +1,13 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
 import 'package:nebengkui_mobile/reservasi/models/pesan_chat.dart';
 import 'package:nebengkui_mobile/reservasi/models/reservasi.dart';
 
 /// ============================================================================
 /// PLACEHOLDER INTEGRASI ANTAR-MODUL (Dikerjakan oleh anggota tim lain)
 /// ============================================================================
-/// Setelah modul `users` selesai digabungkan ke repositori, cukup ganti isi
-/// properti dan method di bawah ini tanpa perlu mengubah layar reservasi/chat.
 class ReservasiTeamPlaceholder {
   const ReservasiTeamPlaceholder._();
 
@@ -21,18 +19,31 @@ class ReservasiTeamPlaceholder {
   );
 
   /// TODO (Modul `users`): Ganti nilai null ini dengan token autentikasi user
-  /// yang sedang login (misalnya dari provider/storage milik modul `users`).
-  /// Untuk pengujian lokal mandiri sebelum modul `users` siap, nilai ini bisa
-  /// diisi sementara dengan token DRF dari database.
+  /// yang sedang login dari provider/storage milik modul `users`.
   static String? get authToken => null;
 
   /// TODO (Modul `users`): Ganti nilai null ini dengan username user yang
   /// sedang login agar UI dapat membedakan peran Driver vs Penumpang serta
-  /// posisi gelembung chat (kanan untuk pengirim, kiri untuk lawan bicara).
+  /// posisi gelembung chat.
   static String? get currentUsername => null;
 
   static bool get isAuthenticated =>
       authToken != null && authToken!.trim().isNotEmpty;
+
+  /// TODO (Modul `users`): Jika modul `users` menyediakan endpoint/cache URL
+  /// foto profil berdasarkan username, kembalikan URL lengkapnya di sini.
+  /// Jika null, avatar otomatis menampilkan inisial huruf pertama username.
+  static String? resolveProfilePhotoUrl(
+    String username, {
+    String? apiPhotoUrl,
+  }) {
+    if (apiPhotoUrl == null || apiPhotoUrl.trim().isEmpty) return null;
+    if (apiPhotoUrl.startsWith('http://') ||
+        apiPhotoUrl.startsWith('https://')) {
+      return apiPhotoUrl;
+    }
+    return '$baseUrl$apiPhotoUrl';
+  }
 
   /// TODO (Modul `users`): Ganti isi method ini dengan Navigator.push menuju
   /// halaman Login yang dibuat oleh anggota tim modul `users`.
@@ -46,6 +57,48 @@ class ReservasiTeamPlaceholder {
           ),
         ),
       );
+  }
+
+  /// TODO (Modul `maps`): Ganti isi method ini dengan Navigator.push menuju
+  /// halaman Peta yang dibuat oleh anggota tim modul `maps`, sambil meneruskan
+  /// parameter `titikJemput` dan `destination` dari reservasi yang diklik.
+  static Future<void> openMapScreen(
+    BuildContext context, {
+    required String titikJemput,
+    required String destination,
+    int? reservasiId,
+  }) async {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.map_outlined, color: Color(0xFF0D7A6B)),
+            SizedBox(width: 8),
+            Expanded(child: Text('Integrasi Halaman Peta')),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Halaman Peta dikerjakan oleh modul Maps. Data rute dari reservasi ini siap diteruskan:',
+            ),
+            const SizedBox(height: 12),
+            Text('• Titik Jemput: $titikJemput'),
+            const SizedBox(height: 4),
+            Text('• Titik Tujuan: ${destination.isEmpty ? '-' : destination}'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -107,7 +160,7 @@ class ReservasiService {
     return token;
   }
 
-  /// GET /api/reservasi/ (atau /api/reservasi/?all=true)
+  /// GET `/api/reservasi/` (atau `/api/reservasi/?all=true`)
   Future<List<Reservasi>> getReservasiList({
     bool includeAll = true,
     String? token,
