@@ -124,7 +124,7 @@ class ReservasiService {
         .toList();
   }
 
-  /// POST /api/reservasi/join/<postId>/
+  /// POST `/api/reservasi/join/<postId>/`
   /// TODO (Modul `forum`): Method ini siap dipanggil dari tombol "Nebeng"
   /// pada halaman detail postingan yang dikerjakan anggota tim modul `forum`.
   Future<Reservasi> joinPost({
@@ -151,7 +151,7 @@ class ReservasiService {
     return Reservasi.fromJson(decoded);
   }
 
-  /// POST /api/reservasi/<reservasiId>/decide/
+  /// POST `/api/reservasi/<reservasiId>/decide/`
   Future<Reservasi> decideReservasi({
     required int reservasiId,
     required String action,
@@ -168,7 +168,7 @@ class ReservasiService {
     return Reservasi.fromJson(decoded);
   }
 
-  /// POST /api/reservasi/<reservasiId>/selesaikan/
+  /// POST `/api/reservasi/<reservasiId>/selesaikan/`
   Future<Reservasi> selesaikanReservasi({
     required int reservasiId,
     String? token,
@@ -183,7 +183,7 @@ class ReservasiService {
     return Reservasi.fromJson(decoded);
   }
 
-  /// GET /api/reservasi/<reservasiId>/chat/
+  /// GET `/api/reservasi/<reservasiId>/chat/`
   Future<List<PesanChat>> getChatMessages({
     required int reservasiId,
     String? token,
@@ -200,7 +200,7 @@ class ReservasiService {
         .toList();
   }
 
-  /// POST /api/reservasi/<reservasiId>/chat/
+  /// POST `/api/reservasi/<reservasiId>/chat/`
   Future<PesanChat> sendChatMessage({
     required int reservasiId,
     required String teks,
@@ -217,7 +217,7 @@ class ReservasiService {
     return PesanChat.fromJson(decoded);
   }
 
-  /// PATCH /api/chat/<pesanId>/
+  /// PATCH `/api/chat/<pesanId>/`
   Future<PesanChat> editChatMessage({
     required int pesanId,
     required String teks,
@@ -234,7 +234,7 @@ class ReservasiService {
     return PesanChat.fromJson(decoded);
   }
 
-  /// DELETE /api/chat/<pesanId>/
+  /// DELETE `/api/chat/<pesanId>/`
   Future<void> deleteChatMessage({required int pesanId, String? token}) async {
     final activeToken = _resolveToken(token);
     final response = await _client.delete(
