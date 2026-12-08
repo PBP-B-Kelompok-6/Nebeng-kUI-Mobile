@@ -5,6 +5,8 @@ class Reservasi {
     required this.penumpang,
     required this.penumpangUsername,
     this.driverUsername,
+    this.penumpangFoto,
+    this.driverFoto,
     this.pickupPoint = '',
     this.destination = '',
     required this.status,
@@ -22,6 +24,9 @@ class Reservasi {
       penumpang: json['penumpang'] as int,
       penumpangUsername: (json['penumpang_username'] as String?) ?? '',
       driverUsername: json['driver_username'] as String?,
+      penumpangFoto:
+          (json['penumpang_foto'] ?? json['penumpang_avatar']) as String?,
+      driverFoto: (json['driver_foto'] ?? json['driver_avatar']) as String?,
       pickupPoint: (json['pickup_point'] as String?) ?? '',
       destination: (json['destination'] as String?) ?? '',
       status: (json['status'] as String?) ?? 'MENUNGGU',
@@ -38,6 +43,8 @@ class Reservasi {
   final int penumpang;
   final String penumpangUsername;
   final String? driverUsername;
+  final String? penumpangFoto;
+  final String? driverFoto;
   final String pickupPoint;
   final String destination;
   final String status;
@@ -52,14 +59,31 @@ class Reservasi {
     return driverUsername == currentUsername;
   }
 
-  String partnerTitle(String? currentUsername) {
+  String partnerUsername(String? currentUsername) {
     if (isDriver(currentUsername)) {
-      return '$penumpangUsername (Penumpang)';
+      return penumpangUsername.isEmpty ? 'Penumpang' : penumpangUsername;
     }
-    final driver = (driverUsername == null || driverUsername!.isEmpty)
+    return (driverUsername == null || driverUsername!.isEmpty)
         ? 'Driver'
         : driverUsername!;
-    return '$driver (Driver)';
+  }
+
+  String? partnerFotoUrl(String? currentUsername) {
+    return isDriver(currentUsername) ? penumpangFoto : driverFoto;
+  }
+
+  String partnerTitle(String? currentUsername) {
+    final name = partnerUsername(currentUsername);
+    return isDriver(currentUsername) ? '$name (Penumpang)' : '$name (Driver)';
+  }
+
+  /// Mengutamakan titik jemput spesifik reservasi; jika kosong/'-', gunakan pickup_point rute.
+  String get effectiveTitikJemput {
+    final cleanTitik = titikJemput.trim();
+    if (cleanTitik.isNotEmpty && cleanTitik != '-') {
+      return cleanTitik;
+    }
+    return pickupPoint.trim().isNotEmpty ? pickupPoint.trim() : '-';
   }
 
   String get ruteLabel {
@@ -93,6 +117,6 @@ class Reservasi {
     final month = months[local.month - 1];
     final hour = local.hour.toString().padLeft(2, '0');
     final minute = local.minute.toString().padLeft(2, '0');
-    return '$day $month ${local.year}, $hour:$minute';
+    return '$day $month${local.year}, $hour:$minute';
   }
 }
