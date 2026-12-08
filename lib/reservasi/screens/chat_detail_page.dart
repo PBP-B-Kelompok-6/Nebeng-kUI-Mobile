@@ -1,17 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nebengkui_mobile/reservasi/models/pesan_chat.dart';
 import 'package:nebengkui_mobile/reservasi/services/reservasi_service.dart';
+import 'package:nebengkui_mobile/reservasi/widgets/reservasi_avatar.dart';
 
 class ChatDetailPage extends StatefulWidget {
   const ChatDetailPage({
     super.key,
     required this.reservasiId,
     required this.partnerName,
+    this.partnerUsername,
+    this.partnerAvatarUrl,
+    this.titikJemput = '-',
+    this.destination = '',
+    this.formattedWaktuJemput = '',
     this.isReadOnly = false,
   });
 
   final int reservasiId;
   final String partnerName;
+  final String? partnerUsername;
+  final String? partnerAvatarUrl;
+  final String titikJemput;
+  final String destination;
+  final String formattedWaktuJemput;
   final bool isReadOnly;
 
   @override
@@ -19,6 +30,9 @@ class ChatDetailPage extends StatefulWidget {
 }
 
 class _ChatDetailPageState extends State<ChatDetailPage> {
+  static const Color _primaryPurple = Color(0xFF5400E8);
+  static const Color _mapTeal = Color(0xFF0D7A6B);
+
   final ReservasiService _service = ReservasiService();
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -189,22 +203,42 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   @override
   Widget build(BuildContext context) {
     final currentUsername = ReservasiTeamPlaceholder.currentUsername;
+    final avatarUsername = widget.partnerUsername ?? widget.partnerName;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.partnerName),
-        backgroundColor: Colors.indigo,
+        backgroundColor: _primaryPurple,
         foregroundColor: Colors.white,
+        titleSpacing: 0,
+        title: Row(
+          children: [
+            ReservasiAvatar(
+              username: avatarUsername,
+              imageUrl: widget.partnerAvatarUrl,
+              radius: 17,
+              backgroundColor: Colors.white24,
+              foregroundColor: Colors.white,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(widget.partnerName, overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Muat ulang pesan',
-            onPressed: _fetchMessages,
+          Padding(
+            padding: const EdgeInsets.only(right: 24),
+            child: IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: 'Muat ulang pesan',
+              onPressed: _fetchMessages,
+            ),
           ),
         ],
       ),
       body: Column(
         children: [
+          _buildTripSummaryBanner(context),
           Expanded(child: _buildBody(currentUsername)),
           if (widget.isReadOnly)
             Container(
@@ -240,12 +274,69 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.send, color: Colors.indigo),
+                        : const Icon(Icons.send, color: _primaryPurple),
                     onPressed: _sending ? null : _sendMessage,
                   ),
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTripSummaryBanner(BuildContext context) {
+    final subtitleParts = <String>[
+      widget.titikJemput,
+      if (widget.formattedWaktuJemput.isNotEmpty) widget.formattedWaktuJemput,
+    ];
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3EEFF),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE0D4FC)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.directions_car, color: _primaryPurple),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Titik Jemput & Waktu',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitleParts.join(' • '),
+                  style: const TextStyle(fontSize: 12, color: Colors.black87),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _mapTeal,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            ),
+            onPressed: () => ReservasiTeamPlaceholder.openMapScreen(
+              context,
+              titikJemput: widget.titikJemput,
+              destination: widget.destination,
+              reservasiId: widget.reservasiId,
+            ),
+            icon: const Icon(Icons.map_outlined, size: 16),
+            label: const Text('Buka Peta', style: TextStyle(fontSize: 12)),
+          ),
         ],
       ),
     );
@@ -309,7 +400,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: isMe ? Colors.indigo : Colors.grey.shade200,
+                  color: isMe ? _primaryPurple : Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
