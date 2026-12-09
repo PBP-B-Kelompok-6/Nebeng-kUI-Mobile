@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 /// `flutter run --dart-define=API_BASE_URL=https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id`
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: kIsWeb ? 'http://localhost:8000' : 'http://10.0.2.2:8000',
+  defaultValue: 'https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id',
 );
 
 /// Endpoint Django REST Framework.

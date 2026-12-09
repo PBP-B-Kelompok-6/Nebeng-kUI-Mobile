@@ -98,7 +98,7 @@ Alur pertukaran data berjalan melalui tahapan berikut:
 ## Tautan Penting
 * **Tautan Deployment Web & API (PWS):** [https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id/](https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id/)
 * **Tautan Desain UI/Wireframe Web (Referensi Proyek Tengah Semester):** [Figma Nebeng-kUI Web](https://www.figma.com/design/NBWjUCqdKOdoI8wgXfTb5E/Nebeng-kUI?node-id=0-1&t=calHUAJZhuKMqxEM-1)
-* **Tautan Desain UI/Wireframe Mobile (Figma):** *[Akan ditambahkan setelah Checkpoint 1]*
+* **Tautan Desain UI/Wireframe Mobile (Figma):** [Figma Nebeng-kUI Mobile](https://www.figma.com/design/NBWjUCqdKOdoI8wgXfTb5E/Nebeng-kUI?node-id=145-12232&p=f&t=gfpZS3Fg5zEIKI49-0)
 * **Tautan Rilis APK (GitHub Releases & Bitrise):** *[Akan ditambahkan setelah Checkpoint 1]*
 * **Tautan Video Promosi (Bonus):** *[Akan ditambahkan pada Pengumpulan Akhir]*
 
