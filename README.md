@@ -87,6 +87,25 @@ Alur pertukaran data berjalan melalui tahapan berikut:
 - GET, POST /api/reservasi/<int:reservasi_id>/chat/ — Mengambil riwayat pesan atau mengirim pesan baru pada reservasi yang sudah diterima.
 - PATCH, DELETE /api/chat/<int:pesan_id>/ — Mengubah atau menarik pesan terakhir yang dikirim pengguna.
 
+### Endpoint API Modul Auth & Profil Rewards
+Prefix semua endpoint: `/api/v1/`. Login memakai cookie sesi (`sessionid`), jadi request yang butuh login harus membawa cookie tersebut.
+
+#### Auth
+- POST /api/v1/auth/register/ — Mendaftarkan akun baru (`username`, `email`, `first_name`, `last_name`, `npm`, `password1`, `password2`). Tidak otomatis login. Error validasi dikembalikan per field di `errors`.
+- POST /api/v1/auth/login/ — Masuk dengan `username` dan `password`, lalu server mengirim cookie sesi. Salah username atau password mengembalikan 401.
+- POST /api/v1/auth/logout/ — Mengakhiri sesi pengguna yang sedang login.
+
+#### Profil
+- GET, PATCH /api/v1/profile/ — Mengambil profil pengguna yang sedang login (termasuk poin reward, saldo, jumlah perjalanan, dan CO2 yang dihemat), atau mengubah sebagian data (`first_name`, `last_name`, `npm`, `phone_number`, `faculty`, `bio`, `profile_picture`). Data akun, poin, dan saldo tidak bisa diubah lewat endpoint ini. Respons GET memuat ringkasan reward: `reward_points`, `balance`, `balance_display`, `exchange_lots` (jumlah paket yang bisa ditukar), `points_to_next` (poin menuju paket berikutnya), dan `progress_percent`.
+
+#### Kendaraan
+- GET, POST /api/v1/vehicles/ — Mengambil daftar kendaraan milik pengguna, atau menambah kendaraan baru (`vehicle_type`: motor/mobil/sepeda, `name`, `plate_number`, `capacity`). Pemilik diambil dari sesi, bukan dari body. Pelat nomor dinormalisasi (contoh: `B 4567 XYZ`) dan tidak boleh duplikat.
+- GET, PUT, PATCH, DELETE /api/v1/vehicles/<int:vehicle_id>/ — Melihat, mengubah, atau menghapus satu kendaraan. Hanya kendaraan milik sendiri yang bisa diakses; milik orang lain mengembalikan 404. Hapus berhasil dengan 204.
+
+#### Reward
+Aturan: 1 paket = 100 poin = Rp 5.000. Pengguna mendapat 10 poin untuk setiap penumpang yang perjalanannya diselesaikan (dari modul Reservasi).
+
+- POST /api/v1/rewards/redeem/ — Menukar poin reward menjadi saldo, dengan body `{"lots": <jumlah paket>}`. Poin dipotong dan saldo ditambah dalam satu proses sehingga poin tidak bisa negatif. Penukaran langsung berstatus disetujui dan dicatat sebagai `Redemption`. Berhasil dengan 201, berisi pesan hasil dan profil terbaru. Gagal dengan 400 kalau `lots` bukan angka, kurang dari 1 (minimal 1 paket / 100 poin), atau poin tidak cukup.
 ### Endpoint API Modul Maps & Titik Kumpul
 - GET /api/v1/maps/titik/ — Mengambil daftar titik.
 - POST /api/v1/maps/titik/<int:id>/star/ — Toggle star pada titik kumpul. Wajib login.
