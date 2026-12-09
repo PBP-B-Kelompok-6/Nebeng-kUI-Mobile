@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nebengkui_mobile/auth/widgets/auth_app_bar_action.dart';
 import 'package:nebengkui_mobile/maps/maps_page.dart';
 import 'package:nebengkui_mobile/widgets/left_drawer.dart';
 import 'package:nebengkui_mobile/reservasi/screens/inbox_reservasi_page.dart';
+import 'package:nebengkui_mobile/profile/profile_page.dart';
 
 class MyHomePage extends StatelessWidget {
   const MyHomePage({super.key});
@@ -13,6 +15,7 @@ class MyHomePage extends StatelessWidget {
         title: const Text('Nebeng-kUI'),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
+        actions: const [AuthAppBarAction()],
       ),
       drawer: const LeftDrawer(),
       body: Center(
@@ -67,13 +70,32 @@ class MyHomePage extends StatelessWidget {
                 onPressed: () {
                   Navigator.pushReplacement(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => const MapsPage(),
-                    ),
+                    MaterialPageRoute(builder: (context) => const MapsPage()),
                   );
                 },
                 icon: const Icon(Icons.map),
                 label: const Text('Lihat Peta'),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigo,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProfilePage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.account_circle),
+                label: const Text('Lihat Profil & Rewards'),
               ),
             ],
           ),
