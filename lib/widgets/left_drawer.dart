@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nebengkui_mobile/maps/maps_page.dart';
 import 'package:nebengkui_mobile/screens/menu.dart';
 import 'package:nebengkui_mobile/reservasi/screens/inbox_reservasi_page.dart';
+import 'package:nebengkui_mobile/forum/screens/forum_feed_screen.dart';
 
 class LeftDrawer extends StatelessWidget {
   const LeftDrawer({super.key});
@@ -63,13 +64,22 @@ class LeftDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushReplacement(
                 context,
+                MaterialPageRoute(builder: (context) => const MapsPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.forum_outlined),
+            title: const Text('Forum Tebengan'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
                 MaterialPageRoute(
-                  builder: (context) => const MapsPage(),
+                  builder: (context) => const ForumFeedScreen(),
                 ),
               );
             },
           ),
-          // TODO: Anggota tim lain dapat menambahkan menu modulnya di bawah ini
         ],
       ),
     );
