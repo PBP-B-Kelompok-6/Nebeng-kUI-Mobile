@@ -106,6 +106,7 @@ Prefix semua endpoint: `/api/v1/`. Login memakai cookie sesi (`sessionid`), jadi
 Aturan: 1 paket = 100 poin = Rp 5.000. Pengguna mendapat 10 poin untuk setiap penumpang yang perjalanannya diselesaikan (dari modul Reservasi).
 
 - POST /api/v1/rewards/redeem/ — Menukar poin reward menjadi saldo, dengan body `{"lots": <jumlah paket>}`. Poin dipotong dan saldo ditambah dalam satu proses sehingga poin tidak bisa negatif. Penukaran langsung berstatus disetujui dan dicatat sebagai `Redemption`. Berhasil dengan 201, berisi pesan hasil dan profil terbaru. Gagal dengan 400 kalau `lots` bukan angka, kurang dari 1 (minimal 1 paket / 100 poin), atau poin tidak cukup.
+
 ### Endpoint API Modul Maps & Titik Kumpul
 - GET /api/v1/maps/titik/ — Mengambil daftar titik.
 - POST /api/v1/maps/titik/<int:id>/star/ — Toggle star pada titik kumpul. Wajib login.
@@ -114,11 +115,17 @@ Aturan: 1 paket = 100 poin = Rp 5.000. Pengguna mendapat 10 poin untuk setiap pe
 - PATCH /api/v1/maps/catatan/<int:id>/ — Mengubah teks catatan.
 - DELETE /api/v1/maps/catatan/<int:id>/ — Menghapus catatan.
 
+### Endpoint API Modul Forum Tebengan
+- GET /api/forum/posts/ — Mengambil daftar seluruh post tebengan aktif (publik) atau filter milik sendiri (`?mine=1`, wajib login).
+- POST /api/forum/posts/ — Membuat post tebengan baru dengan memilih kendaraan, titik jemput, dan titik tujuan dari peta (wajib login).
+- GET /api/forum/posts/<int:pk>/ — Mengambil detail terbaru suatu post tebengan (sisa kursi, koordinat peta, kendaraan, dan status reservasi).
+- DELETE /api/forum/posts/<int:pk>/ — Menghapus post tebengan milik pengguna yang sedang login (hanya pembuat post).
+
 ## Tautan Penting
 * **Tautan Deployment Web & API (PWS):** [https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id/](https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id/)
 * **Tautan Desain UI/Wireframe Web (Referensi Proyek Tengah Semester):** [Figma Nebeng-kUI Web](https://www.figma.com/design/NBWjUCqdKOdoI8wgXfTb5E/Nebeng-kUI?node-id=0-1&t=calHUAJZhuKMqxEM-1)
 * **Tautan Desain UI/Wireframe Mobile (Figma):** [Figma Nebeng-kUI Mobile](https://www.figma.com/design/NBWjUCqdKOdoI8wgXfTb5E/Nebeng-kUI?node-id=145-12232&p=f&t=gfpZS3Fg5zEIKI49-0)
-* **Tautan Rilis APK (GitHub Releases & Bitrise):** *[Akan ditambahkan setelah Checkpoint 1]*
+* **Tautan Rilis APK (GitHub Releases & Bitrise):** [Tautan Rilis APK](https://github.com/PBP-B-Kelompok-6/Nebeng-kUI-Mobile/releases/tag/v1.0.0)
 * **Tautan Video Promosi (Bonus):** *[Akan ditambahkan pada Pengumpulan Akhir]*
 
 ---
@@ -126,6 +133,20 @@ Aturan: 1 paket = 100 poin = Rp 5.000. Pengguna mendapat 10 poin untuk setiap pe
 ## AI DISCLOSURE
 Fadlan Fathul Islam / 2506601275
    Saya menggunakan AI Gemini 4 Hydrogen sepanjang pengerjaan tugas ini, mulai dari alur kerja, penjelasan logika flutter, mempercepat penulisan kode dart, styling flutter, dan pembuatan unittest. Memang AI terasa sangat membantu untuk mempercepat pekerjaan terutama pekerjaan yang memerlukan pengetikan banyak, tapi penggunaan AI tetap harus dalam kendali manusia karena konteks AI itu lemah. berkali kali AI lupa tentang konteks logika yang saya inginkan sehingga pengambilan keputusan, penentuan pemakaian kode, dan juga hasil akhir tetap ada di tangan saya. berikut link pdf sebagian chat saya dengan gemini: https://drive.google.com/file/d/1D6mWDSVHB-0P0gdMRlyzcuPEJAiD7NB8/view?usp=sharing (terjadi error ketika mencoba share chat, mungkin karena saya hanya menggunakan satu sesi chat untuk semua hal sehingga sangat banyak jika dihitung semuanya(termasuk hal di luar pbp))
+
+Vincent Armando / 2506618540
+  Dalam pengembangan modul **Forum** (Backend Django REST Framework & Frontend Flutter) pada proyek **Nebeng-kUI**, saya menggunakan bantuan AI gemini dan claude sonnet.
+  ### 1. Peran & Bantuan AI
+  * **Perancangan Arsitektur & Boilerplate Kode:** Membantu menyusun kerangka awal *serializer*, *API views*, *URL routing*, dan *unit test* pada Django, serta pembuatan *model* JSON, *API service* terpisah (`forum_api.dart`), dan antarmuka layar (*feed*, *detail*, *form*) pada Flutter.
+  * **Best Practices & Pencegahan Konflik:** Merekomendasikan pemisahan *service* API dari file bersama (`api_client.dart`) untuk mencegah konflik *merge*, serta menangani dekode UTF-8 pada respons HTTP.
+
+  ### 2. Kelemahan & Keterbatasan AI yang Ditemui
+  * **Tidak Memiliki Akses ke Lingkungan Eksekusi Lokal:** AI tidak dapat menjalankan server Django maupun Flutter SDK secara langsung sehingga kode yang dihasilkan hanya melewati pemeriksaan sintaksis tanpa pengujian *runtime*.
+  * **Asumsi Konfigurasi & Konteks Tim yang Terbatas:** AI membuat asumsi terkait skema token autentikasi (menggunakan DRF *TokenAuthentication* standar) dan belum melihat seluruh struktur navigasi maupun modul anggota tim lain (seperti modul *Reservasi* dan *Login*).
+
+  ### 3. Pekerjaan & Validasi Manual oleh Penulis
+  * **Integrasi & Penyesuaian Kode:** Menyesuaikan *routing* pada `urls.py` utama proyek, menyambungkan navigasi layar forum ke menu/drawer aplikasi, serta menyelaraskan alur autentikasi dan relasi data dengan modul milik anggota tim lain.
+  * **Pengujian & Verifikasi:** Menjalankan pengujian otomatis (`python manage.py test forum` dan `flutter analyze`), menguji antarmuka secara langsung di peramban/emulator, serta memastikan seluruh kode dipahami sepenuhnya sebelum di-*commit* ke repositori.
 
 ## Cara Menjalankan Proyek Secara Lokal
 1. Pastikan **Flutter SDK** sudah terpasang dan terkonfigurasi dengan baik pada perangkat (verifikasi dengan menjalankan `flutter doctor`).
