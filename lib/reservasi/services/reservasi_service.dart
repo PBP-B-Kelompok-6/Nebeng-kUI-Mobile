@@ -2,37 +2,38 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
+import 'package:nebengkui_mobile/auth/services/auth_service.dart';
+import 'package:nebengkui_mobile/config.dart';
+import 'package:nebengkui_mobile/profile/profile_theme.dart';
+import 'package:nebengkui_mobile/profile/services/profile_api_client.dart';
+import 'package:nebengkui_mobile/profile/widgets/profile_login_view.dart';
 import 'package:nebengkui_mobile/reservasi/models/pesan_chat.dart';
 import 'package:nebengkui_mobile/reservasi/models/reservasi.dart';
 
 /// ============================================================================
-/// PLACEHOLDER INTEGRASI ANTAR-MODUL (Dikerjakan oleh anggota tim lain)
+/// INTEGRASI ANTAR-MODUL
 /// ============================================================================
+/// Bagian Users/Config sudah tersambung ke [AuthService] dan `config.dart`.
+/// Yang masih placeholder hanya halaman Peta (modul Maps).
 class ReservasiTeamPlaceholder {
   const ReservasiTeamPlaceholder._();
 
-  /// TODO (Konfigurasi Global Tim): Ambil baseUrl dari config proyek bersama
-  /// jika tim sudah membuat konstanta URL terpusat.
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000',
-  );
+  /// Diambil dari konfigurasi bersama (`lib/config.dart`).
+  static const String baseUrl = apiBaseUrl;
 
-  /// TODO (Modul `users`): Ganti nilai null ini dengan token autentikasi user
-  /// yang sedang login dari provider/storage milik modul `users`.
+  /// Tidak dipakai lagi: autentikasi memakai sesi dari [AuthService], bukan
+  /// token. Getter dibiarkan supaya kode lama yang memanggilnya tetap compile.
   static String? get authToken => null;
 
-  /// TODO (Modul `users`): Ganti nilai null ini dengan username user yang
-  /// sedang login agar UI dapat membedakan peran Driver vs Penumpang serta
-  /// posisi gelembung chat.
-  static String? get currentUsername => null;
+  /// Username user yang sedang login (dari modul Users), `null` kalau belum
+  /// login. Dipakai UI untuk membedakan Driver vs Penumpang dan posisi chat.
+  static String? get currentUsername => AuthService.instance.username;
 
-  static bool get isAuthenticated =>
-      authToken != null && authToken!.trim().isNotEmpty;
+  /// `true` kalau user sudah login lewat [AuthService].
+  static bool get isAuthenticated => AuthService.instance.isLoggedIn;
 
-  /// TODO (Modul `users`): Jika modul `users` menyediakan endpoint/cache URL
-  /// foto profil berdasarkan username, kembalikan URL lengkapnya di sini.
-  /// Jika null, avatar otomatis menampilkan inisial huruf pertama username.
+  /// Foto profil: API reservasi hanya mengirim path/URL foto per pesan. Kalau
+  /// kosong, avatar otomatis menampilkan inisial huruf pertama username.
   static String? resolveProfilePhotoUrl(
     String username, {
     String? apiPhotoUrl,
@@ -45,18 +46,28 @@ class ReservasiTeamPlaceholder {
     return '$baseUrl$apiPhotoUrl';
   }
 
-  /// TODO (Modul `users`): Ganti isi method ini dengan Navigator.push menuju
-  /// halaman Login yang dibuat oleh anggota tim modul `users`.
+  /// Membuka halaman Login (tampilan ungu dari modul Profil). Setelah halaman
+  /// ditutup, cek [isAuthenticated] untuk tahu apakah login berhasil, lalu
+  /// muat ulang data.
   static Future<void> openLoginScreen(BuildContext context) async {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Placeholder: Halaman Login dikerjakan oleh modul Users.',
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => Scaffold(
+          backgroundColor: ProfileColors.background,
+          appBar: AppBar(
+            title: const Text('Masuk'),
+            backgroundColor: Colors.indigo,
+            foregroundColor: Colors.white,
+          ),
+          body: SafeArea(
+            child: ProfileLoginView(
+              api: ProfileApiClient.instance,
+              onLoggedIn: () => Navigator.of(context).pop(true),
+            ),
           ),
         ),
-      );
+      ),
+    );
   }
 
   /// TODO (Modul `maps`): Ganti isi method ini dengan Navigator.push menuju
@@ -127,11 +138,17 @@ class ReservasiApiException implements Exception {
 }
 
 class ReservasiService {
+  /// Secara default memakai sesi login dari [AuthService] (cookie sesi, bukan
+  /// token). Parameter `token` di tiap method tetap diterima: kalau diisi,
+  /// request memakai header `Authorization: Token ...`.
   ReservasiService({
     http.Client? client,
     this.baseUrl = ReservasiTeamPlaceholder.baseUrl,
-  }) : _client = client ?? http.Client();
+    AuthService? auth,
+  }) : _auth = auth ?? AuthService.instance,
+       _client = client ?? (auth ?? AuthService.instance).client;
 
+  final AuthService _auth;
   final http.Client _client;
   final String baseUrl;
 
@@ -141,23 +158,26 @@ class ReservasiService {
     return base.replace(queryParameters: queryParameters);
   }
 
-  Map<String, String> _headers(String token, {bool jsonBody = false}) {
-    return {
-      'Accept': 'application/json',
-      'Authorization': 'Token $token',
-      if (jsonBody) 'Content-Type': 'application/json; charset=UTF-8',
-    };
+  bool _hasToken(String? token) => token != null && token.trim().isNotEmpty;
+
+  /// Gagal lebih awal kalau belum login, tanpa perlu menunggu jawaban server.
+  void _requireLogin(String? token) {
+    if (_hasToken(token) || _auth.isLoggedIn) return;
+    throw const ReservasiApiException(
+      401,
+      'Silakan masuk terlebih dahulu untuk memakai fitur reservasi.',
+    );
   }
 
-  String _resolveToken(String? overrideToken) {
-    final token = overrideToken ?? ReservasiTeamPlaceholder.authToken;
-    if (token == null || token.trim().isEmpty) {
-      throw const ReservasiApiException(
-        401,
-        'Token autentikasi belum tersedia (menunggu integrasi modul Users).',
-      );
+  Map<String, String> _headers({String? token, bool jsonBody = false}) {
+    if (_hasToken(token)) {
+      return {
+        'Accept': 'application/json',
+        'Authorization': 'Token ${token!.trim()}',
+        if (jsonBody) 'Content-Type': 'application/json; charset=UTF-8',
+      };
     }
-    return token;
+    return _auth.headers(json: jsonBody);
   }
 
   /// GET `/api/reservasi/` (atau `/api/reservasi/?all=true`)
@@ -165,10 +185,10 @@ class ReservasiService {
     bool includeAll = true,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.get(
       _uri('/api/reservasi/', includeAll ? const {'all': 'true'} : null),
-      headers: _headers(activeToken),
+      headers: _headers(token: token),
     );
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as List<dynamic>;
@@ -186,7 +206,7 @@ class ReservasiService {
     String? waktuJemput,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final body = <String, dynamic>{
       if (titikJemput != null && titikJemput.trim().isNotEmpty)
         'titik_jemput': titikJemput.trim(),
@@ -196,7 +216,7 @@ class ReservasiService {
 
     final response = await _client.post(
       _uri('/api/reservasi/join/$postId/'),
-      headers: _headers(activeToken, jsonBody: true),
+      headers: _headers(token: token, jsonBody: true),
       body: jsonEncode(body),
     );
     _ensureSuccess(response);
@@ -210,10 +230,10 @@ class ReservasiService {
     required String action,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.post(
       _uri('/api/reservasi/$reservasiId/decide/'),
-      headers: _headers(activeToken, jsonBody: true),
+      headers: _headers(token: token, jsonBody: true),
       body: jsonEncode({'action': action}),
     );
     _ensureSuccess(response);
@@ -226,10 +246,10 @@ class ReservasiService {
     required int reservasiId,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.post(
       _uri('/api/reservasi/$reservasiId/selesaikan/'),
-      headers: _headers(activeToken),
+      headers: _headers(token: token),
     );
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
@@ -241,10 +261,10 @@ class ReservasiService {
     required int reservasiId,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.get(
       _uri('/api/reservasi/$reservasiId/chat/'),
-      headers: _headers(activeToken),
+      headers: _headers(token: token),
     );
     _ensureSuccess(response);
     final decoded = jsonDecode(response.body) as List<dynamic>;
@@ -259,10 +279,10 @@ class ReservasiService {
     required String teks,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.post(
       _uri('/api/reservasi/$reservasiId/chat/'),
-      headers: _headers(activeToken, jsonBody: true),
+      headers: _headers(token: token, jsonBody: true),
       body: jsonEncode({'teks': teks}),
     );
     _ensureSuccess(response);
@@ -276,10 +296,10 @@ class ReservasiService {
     required String teks,
     String? token,
   }) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.patch(
       _uri('/api/chat/$pesanId/'),
-      headers: _headers(activeToken, jsonBody: true),
+      headers: _headers(token: token, jsonBody: true),
       body: jsonEncode({'teks': teks}),
     );
     _ensureSuccess(response);
@@ -289,10 +309,10 @@ class ReservasiService {
 
   /// DELETE `/api/chat/<pesanId>/`
   Future<void> deleteChatMessage({required int pesanId, String? token}) async {
-    final activeToken = _resolveToken(token);
+    _requireLogin(token);
     final response = await _client.delete(
       _uri('/api/chat/$pesanId/'),
-      headers: _headers(activeToken),
+      headers: _headers(token: token),
     );
     _ensureSuccess(response);
   }
@@ -300,6 +320,10 @@ class ReservasiService {
   void _ensureSuccess(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return;
+    }
+    // Sesi sudah tidak berlaku di server: samakan status login di aplikasi.
+    if (response.statusCode == 401) {
+      _auth.clearSession();
     }
     throw ReservasiApiException(response.statusCode, response.body);
   }
