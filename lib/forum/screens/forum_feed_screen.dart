@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nebengkui_mobile/auth/services/auth_service.dart';
 import 'package:nebengkui_mobile/forum/models/ride_post.dart';
 import 'package:nebengkui_mobile/forum/screens/forum_detail_screen.dart';
 import 'package:nebengkui_mobile/forum/screens/forum_form_screen.dart';
 import 'package:nebengkui_mobile/forum/services/forum_api.dart';
-import 'package:nebengkui_mobile/services/auth_state.dart';
 import 'package:nebengkui_mobile/widgets/left_drawer.dart';
-import 'package:provider/provider.dart';
 
 class ForumFeedScreen extends StatefulWidget {
   const ForumFeedScreen({super.key});
@@ -26,8 +25,8 @@ class _ForumFeedScreenState extends State<ForumFeedScreen> {
   }
 
   Future<List<RidePost>> _load() {
-    final token = context.read<AuthState>().token;
-    return _api.getPosts(token: token, mine: _mine && token != null);
+    final isLoggedIn = AuthService.instance.isLoggedIn;
+    return _api.getPosts(mine: _mine && isLoggedIn);
   }
 
   Future<void> _reload() async {
@@ -43,8 +42,7 @@ class _ForumFeedScreenState extends State<ForumFeedScreen> {
   }
 
   Future<void> _openForm() async {
-    final auth = context.read<AuthState>();
-    if (!auth.isLoggedIn) {
+    if (!AuthService.instance.isLoggedIn) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -75,7 +73,7 @@ class _ForumFeedScreenState extends State<ForumFeedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final isLoggedIn = AuthService.instance.isLoggedIn;
 
     return Scaffold(
       appBar: AppBar(

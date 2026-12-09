@@ -1,13 +1,21 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:nebengkui_mobile/auth/services/auth_service.dart';
 import 'package:nebengkui_mobile/config.dart';
 import 'package:nebengkui_mobile/forum/models/ride_post.dart';
-import 'package:nebengkui_mobile/services/api_client.dart';
+
+class ApiException implements Exception {
+  const ApiException(this.statusCode, this.message);
+
+  final int statusCode;
+  final String message;
+
+  @override
+  String toString() => 'ApiException($statusCode): $message';
+}
 
 /// Mengubah error API menjadi pesan yang ramah pengguna.
-///
-/// Mengurai balasan error DRF, mis. `{"max_quota": ["Kuota harus ..."]}`.
 String forumErrorMessage(Object error) {
   if (error is ApiException) {
     try {
@@ -23,7 +31,7 @@ String forumErrorMessage(Object error) {
         if (parts.isNotEmpty) return parts.join(' | ');
       }
     } on FormatException {
-      // Bukan JSON (mis. halaman error HTML); pakai pesan standar di bawah.
+      // Bukan JSON; pakai pesan standar di bawah.
     }
     switch (error.statusCode) {
       case 401:
@@ -42,12 +50,15 @@ String forumErrorMessage(Object error) {
 }
 
 /// Klien API modul Forum Tebengan.
-///
-/// Dipisah dari `ApiClient` bersama agar tidak bentrok saat merge antar anggota.
 class ForumApi {
-  ForumApi({http.Client? client, this.baseUrl = apiBaseUrl})
-    : _client = client ?? http.Client();
+  ForumApi({
+    http.Client? client,
+    this.baseUrl = apiBaseUrl,
+    AuthService? auth,
+  })  : _auth = auth ?? AuthService.instance,
+        _client = client ?? (auth ?? AuthService.instance).client;
 
+  final AuthService _auth;
   final http.Client _client;
   final String baseUrl;
 
@@ -58,19 +69,11 @@ class ForumApi {
     return query == null ? uri : uri.replace(queryParameters: query);
   }
 
-  /// Token opsional pada GET: jika ada, server mengisi `is_mine` dan
-  /// `my_reservation_status`.
-  Map<String, String> _headers({String? token, bool jsonBody = false}) => {
-    'Accept': 'application/json',
-    if (token != null) 'Authorization': 'Token $token',
-    if (jsonBody) 'Content-Type': 'application/json; charset=UTF-8',
-  };
-
-  /// `GET /api/forum/posts/` (publik). `mine: true` butuh token.
-  Future<List<RidePost>> getPosts({String? token, bool mine = false}) async {
+  /// `GET /api/forum/posts/` (publik). `mine: true` butuh login.
+  Future<List<RidePost>> getPosts({bool mine = false}) async {
     final response = await _client.get(
       _uri(_postsPath, mine ? const {'mine': '1'} : null),
-      headers: _headers(token: token),
+      headers: _auth.headers(),
     );
     _ensureSuccess(response);
     final decoded =
@@ -80,14 +83,11 @@ class ForumApi {
         .toList();
   }
 
-  /// `POST /api/forum/posts/` (wajib token).
-  Future<RidePost> createPost(
-    RidePostInput input, {
-    required String token,
-  }) async {
+  /// `POST /api/forum/posts/` (wajib login).
+  Future<RidePost> createPost(RidePostInput input) async {
     final response = await _client.post(
       _uri(_postsPath),
-      headers: _headers(token: token, jsonBody: true),
+      headers: _auth.headers(json: true),
       body: jsonEncode(input.toJson()),
     );
     _ensureSuccess(response);
@@ -97,16 +97,19 @@ class ForumApi {
   }
 
   /// `DELETE /api/forum/posts/<id>/` (hanya pembuat post).
-  Future<void> deletePost(int id, {required String token}) async {
+  Future<void> deletePost(int id) async {
     final response = await _client.delete(
       _uri('$_postsPath$id/'),
-      headers: _headers(token: token),
+      headers: _auth.headers(),
     );
     _ensureSuccess(response);
   }
 
   void _ensureSuccess(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) return;
+    if (response.statusCode == 401) {
+      _auth.clearSession();
+    }
     throw ApiException(response.statusCode, utf8.decode(response.bodyBytes));
   }
 }

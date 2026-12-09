@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nebengkui_mobile/auth/services/auth_service.dart';
 import 'package:nebengkui_mobile/forum/models/ride_post.dart';
 import 'package:nebengkui_mobile/forum/services/forum_api.dart';
-import 'package:nebengkui_mobile/services/api_client.dart';
-import 'package:nebengkui_mobile/services/auth_state.dart';
-import 'package:provider/provider.dart';
 
 class ForumFormScreen extends StatefulWidget {
   const ForumFormScreen({super.key});
@@ -64,11 +62,9 @@ class _ForumFormScreenState extends State<ForumFormScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final auth = context.read<AuthState>();
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final token = auth.token;
-    if (token == null) {
+    if (!AuthService.instance.isLoggedIn) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Silakan login terlebih dahulu.')),
       );
@@ -88,17 +84,12 @@ class _ForumFormScreenState extends State<ForumFormScreen> {
           maxQuota: int.parse(_maxQuota.trim()),
           notes: _notes.trim(),
         ),
-        token: token,
       );
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Post berhasil dibuat!')));
       navigator.pop(true);
     } on ApiException catch (error) {
-      if (error.statusCode == 401) {
-        // Token tidak valid/kedaluwarsa: hapus sesi lokal.
-        await auth.logout();
-      }
       messenger.showSnackBar(SnackBar(content: Text(forumErrorMessage(error))));
     } on Exception catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(forumErrorMessage(error))));
