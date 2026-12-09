@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nebengkui_mobile/auth/widgets/auth_app_bar_action.dart';
 import 'package:nebengkui_mobile/maps/maps_page.dart';
 import 'package:nebengkui_mobile/widgets/left_drawer.dart';
 import 'package:nebengkui_mobile/reservasi/screens/inbox_reservasi_page.dart';
@@ -14,6 +15,7 @@ class MyHomePage extends StatelessWidget {
         title: const Text('Nebeng-kUI'),
         backgroundColor: Colors.indigo,
         foregroundColor: Colors.white,
+        actions: const [AuthAppBarAction()],
       ),
       drawer: const LeftDrawer(),
       body: Center(
