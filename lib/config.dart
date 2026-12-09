@@ -22,5 +22,9 @@ const String profilePath = '/api/v1/profile/';
 const String vehiclesPath = '/api/v1/vehicles/';
 const String redeemPath = '/api/v1/rewards/redeem/';
 
+// Untuk modul maps
+const String titikPath = '/api/v1/maps/titik/';
+const String catatanPath = '/api/v1/maps/catatan/';
+
 /// Dipakai modul Reservasi.
 const String reservasiApiPrefix = '';
