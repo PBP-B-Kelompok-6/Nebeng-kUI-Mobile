@@ -104,6 +104,10 @@ Alur pertukaran data berjalan melalui tahapan berikut:
 
 ---
 
+## AI DISCLOSURE
+Fadlan Fathul Islam / 2506601275
+   Saya menggunakan AI Gemini 4 Hydrogen sepanjang pengerjaan tugas ini, mulai dari alur kerja, penjelasan logika flutter, mempercepat penulisan kode dart, styling flutter, dan pembuatan unittest. Memang AI terasa sangat membantu untuk mempercepat pekerjaan terutama pekerjaan yang memerlukan pengetikan banyak, tapi penggunaan AI tetap harus dalam kendali manusia karena konteks AI itu lemah. berkali kali AI lupa tentang konteks logika yang saya inginkan sehingga pengambilan keputusan, penentuan pemakaian kode, dan juga hasil akhir tetap ada di tangan saya. berikut link pdf sebagian chat saya dengan gemini: https://drive.google.com/file/d/1D6mWDSVHB-0P0gdMRlyzcuPEJAiD7NB8/view?usp=sharing (terjadi error ketika mencoba share chat, mungkin karena saya hanya menggunakan satu sesi chat untuk semua hal sehingga sangat banyak jika dihitung semuanya(termasuk hal di luar pbp))
+
 ## Cara Menjalankan Proyek Secara Lokal
 1. Pastikan **Flutter SDK** sudah terpasang dan terkonfigurasi dengan baik pada perangkat (verifikasi dengan menjalankan `flutter doctor`).
 2. *Clone* repositori ini ke komputer lokal:
