@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 /// Alamat web service Nebeng-kUI.
 ///
 /// Default memakai deployment PWS yang tercatat di README proyek. Saat
@@ -20,3 +21,10 @@ const String authLogoutPath = '/api/v1/auth/logout/';
 const String profilePath = '/api/v1/profile/';
 const String vehiclesPath = '/api/v1/vehicles/';
 const String redeemPath = '/api/v1/rewards/redeem/';
+const String apiBaseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: kIsWeb ? 'http://localhost:8000' : 'http://10.0.2.2:8000',
+);
+
+/// Reservasi
+const String reservasiApiPrefix = '';
