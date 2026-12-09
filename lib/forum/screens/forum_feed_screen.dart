@@ -62,11 +62,12 @@ class _ForumFeedScreenState extends State<ForumFeedScreen> {
   }
 
   Future<void> _openDetail(RidePost post) async {
-    final deleted = await Navigator.push<bool>(
+    // true bila post dihapus / ada Join atau keputusan baru di halaman detail.
+    final changed = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (context) => ForumDetailScreen(post: post)),
     );
-    if (deleted == true && mounted) {
+    if (changed == true && mounted) {
       await _reload();
     }
   }
@@ -226,6 +227,7 @@ class _PostCard extends StatelessWidget {
               Text('Berangkat: ${formatForumDateTime(post.departureTime)}'),
               Text('Oleh: ${post.author}${post.isMine ? ' (kamu)' : ''}'),
               Text('Kursi tersisa: ${post.seatsLeft} / ${post.maxQuota}'),
+              if (post.kendaraanName.isNotEmpty) Text(post.kendaraanName),
               if (post.notes.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(post.notes, maxLines: 2, overflow: TextOverflow.ellipsis),

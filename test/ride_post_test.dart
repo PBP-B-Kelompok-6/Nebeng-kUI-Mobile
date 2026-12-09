@@ -46,14 +46,16 @@ void main() {
 
     test('RidePostInput.toJson mengirim waktu dalam UTC dan tanpa id', () {
       final json = RidePostInput(
-        pickupPoint: 'Stasiun UI',
-        destination: 'Fasilkom',
+        kendaraanId: 1,
+        pickupNodeId: 10,
+        destinationNodeId: 20,
         departureTime: DateTime.utc(2026, 12, 20, 7, 30),
-        maxQuota: 2,
       ).toJson();
 
+      expect(json['kendaraan'], 1);
+      expect(json['pickup_node'], 10);
+      expect(json['destination_node'], 20);
       expect(json['departure_time'], '2026-12-20T07:30:00.000Z');
-      expect(json['max_quota'], 2);
       expect(json['notes'], '');
       expect(json.containsKey('id'), isFalse);
     });

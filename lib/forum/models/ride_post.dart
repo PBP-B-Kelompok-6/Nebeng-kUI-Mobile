@@ -6,6 +6,8 @@ String formatForumDateTime(DateTime dateTime) {
       '${two(local.hour)}:${two(local.minute)}';
 }
 
+double? _asDouble(Object? v) => v is num ? v.toDouble() : null;
+
 /// Post tebengan dari API forum Django (`/api/forum/posts/`).
 class RidePost {
   const RidePost({
@@ -23,6 +25,11 @@ class RidePost {
     this.isMine = false,
     this.myReservationStatus,
     this.pendingCount = 0,
+    this.kendaraanName = '',
+    this.pickupLat,
+    this.pickupLon,
+    this.destinationLat,
+    this.destinationLon,
   });
 
   factory RidePost.fromJson(Map<String, dynamic> json) {
@@ -43,6 +50,11 @@ class RidePost {
       isMine: json['is_mine'] as bool? ?? false,
       myReservationStatus: json['my_reservation_status'] as String?,
       pendingCount: json['pending_count'] as int? ?? 0,
+      kendaraanName: json['kendaraan_name'] as String? ?? '',
+      pickupLat: _asDouble(json['pickup_lat']),
+      pickupLon: _asDouble(json['pickup_lon']),
+      destinationLat: _asDouble(json['destination_lat']),
+      destinationLon: _asDouble(json['destination_lon']),
     );
   }
 
@@ -67,32 +79,47 @@ class RidePost {
   /// Jumlah permintaan Join yang menunggu (hanya terisi untuk pemilik post).
   final int pendingCount;
 
+  /// Kendaraan yang dipakai pembuat post, mis. `Honda Vario (B 1234 XYZ)`.
+  final String kendaraanName;
+
+  /// Koordinat titik jemput / tujuan (dari titik kumpul di peta), bila ada.
+  final double? pickupLat;
+  final double? pickupLon;
+  final double? destinationLat;
+  final double? destinationLon;
+
   bool get isFull => status == 'penuh';
+  bool get hasPickupCoords => pickupLat != null && pickupLon != null;
+  bool get hasDestinationCoords =>
+      destinationLat != null && destinationLon != null;
 
   String get statusLabel => isFull ? 'Penuh' : 'Aktif';
 }
 
 /// Data yang dikirim saat membuat post baru (`POST /api/forum/posts/`).
+///
+/// Titik jemput/tujuan dipilih dari peta (id `TitikKumpul`) dan kuota dihitung
+/// server dari kapasitas kendaraan, jadi `max_quota` sengaja tidak dikirim.
 class RidePostInput {
   const RidePostInput({
-    required this.pickupPoint,
-    required this.destination,
+    required this.kendaraanId,
+    required this.pickupNodeId,
+    required this.destinationNodeId,
     required this.departureTime,
-    required this.maxQuota,
     this.notes = '',
   });
 
-  final String pickupPoint;
-  final String destination;
+  final int kendaraanId;
+  final int pickupNodeId;
+  final int destinationNodeId;
   final DateTime departureTime;
-  final int maxQuota;
   final String notes;
 
   Map<String, dynamic> toJson() => {
-    'pickup_point': pickupPoint,
-    'destination': destination,
+    'kendaraan': kendaraanId,
+    'pickup_node': pickupNodeId,
+    'destination_node': destinationNodeId,
     'departure_time': departureTime.toUtc().toIso8601String(),
-    'max_quota': maxQuota,
     'notes': notes,
   };
 }
