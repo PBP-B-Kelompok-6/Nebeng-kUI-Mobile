@@ -106,11 +106,18 @@ Prefix semua endpoint: `/api/v1/`. Login memakai cookie sesi (`sessionid`), jadi
 Aturan: 1 paket = 100 poin = Rp 5.000. Pengguna mendapat 10 poin untuk setiap penumpang yang perjalanannya diselesaikan (dari modul Reservasi).
 
 - POST /api/v1/rewards/redeem/ — Menukar poin reward menjadi saldo, dengan body `{"lots": <jumlah paket>}`. Poin dipotong dan saldo ditambah dalam satu proses sehingga poin tidak bisa negatif. Penukaran langsung berstatus disetujui dan dicatat sebagai `Redemption`. Berhasil dengan 201, berisi pesan hasil dan profil terbaru. Gagal dengan 400 kalau `lots` bukan angka, kurang dari 1 (minimal 1 paket / 100 poin), atau poin tidak cukup.
+### Endpoint API Modul Maps & Titik Kumpul
+- GET /api/v1/maps/titik/ — Mengambil daftar titik.
+- POST /api/v1/maps/titik/<int:id>/star/ — Toggle star pada titik kumpul. Wajib login.
+- GET /api/v1/maps/catatan/ — Mengambil daftar catatan penjemputan milik pengguna.
+- POST /api/v1/maps/catatan/ — Membuat catatan baru.
+- PATCH /api/v1/maps/catatan/<int:id>/ — Mengubah teks catatan.
+- DELETE /api/v1/maps/catatan/<int:id>/ — Menghapus catatan.
 
 ## Tautan Penting
 * **Tautan Deployment Web & API (PWS):** [https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id/](https://muhammad-ridho52-nebengkui.pws.cs.ui.ac.id/)
 * **Tautan Desain UI/Wireframe Web (Referensi Proyek Tengah Semester):** [Figma Nebeng-kUI Web](https://www.figma.com/design/NBWjUCqdKOdoI8wgXfTb5E/Nebeng-kUI?node-id=0-1&t=calHUAJZhuKMqxEM-1)
-* **Tautan Desain UI/Wireframe Mobile (Figma):** *[Akan ditambahkan setelah Checkpoint 1]*
+* **Tautan Desain UI/Wireframe Mobile (Figma):** [Figma Nebeng-kUI Mobile](https://www.figma.com/design/NBWjUCqdKOdoI8wgXfTb5E/Nebeng-kUI?node-id=145-12232&p=f&t=gfpZS3Fg5zEIKI49-0)
 * **Tautan Rilis APK (GitHub Releases & Bitrise):** *[Akan ditambahkan setelah Checkpoint 1]*
 * **Tautan Video Promosi (Bonus):** *[Akan ditambahkan pada Pengumpulan Akhir]*
 

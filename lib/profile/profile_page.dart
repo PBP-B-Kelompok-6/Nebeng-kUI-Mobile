@@ -16,6 +16,8 @@ import 'package:nebengkui_mobile/profile/widgets/reward_summary_card.dart';
 import 'package:nebengkui_mobile/profile/widgets/vehicle_section.dart';
 import 'package:nebengkui_mobile/reservasi/screens/inbox_reservasi_page.dart';
 import 'package:nebengkui_mobile/screens/menu.dart';
+import 'package:nebengkui_mobile/maps/maps_page.dart';
+import 'package:nebengkui_mobile/forum/screens/forum_feed_screen.dart';
 
 /// Halaman Profil & Reward.
 ///
@@ -381,8 +383,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   backgroundColor: ProfileColors.surface,
                   child: ProfileSidebar(
                     onHome: () => _goTo(const MyHomePage(), removeUntil: true),
-                    onForum: () => _showModuleUnavailable('Forum Tebengan'),
-                    onMaps: () => _showModuleUnavailable('Peta Titik Kumpul'),
+                    onForum: () => _goTo(const ForumFeedScreen()),
+                    onMaps: () => _goTo(const MapsPage()),
                     onReservation: () => _goTo(const InboxReservasiPage()),
                     onProfile: _closeDrawer,
                     onClose: _closeDrawer,
@@ -397,8 +399,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     child: ProfileSidebar(
                       onHome: () =>
                           _goTo(const MyHomePage(), removeUntil: true),
-                      onForum: () => _showModuleUnavailable('Forum Tebengan'),
-                      onMaps: () => _showModuleUnavailable('Peta Titik Kumpul'),
+                      onForum: () => _goTo(const ForumFeedScreen()),
+                      onMaps: () => _goTo(const MapsPage()),
                       onReservation: () => _goTo(const InboxReservasiPage()),
                       onProfile: () {},
                     ),
