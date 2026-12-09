@@ -58,7 +58,16 @@ Color _kategoriColor(String kategori) {
 }
 
 class MapsPage extends StatefulWidget {
-  const MapsPage({super.key});
+  const MapsPage({
+    super.key,
+    this.titikJemput,
+    this.destination,
+    this.reservasiId,
+  });
+
+  final String? titikJemput;
+  final String? destination;
+  final int? reservasiId;
 
   @override
   State<MapsPage> createState() => _MapsPageState();
@@ -79,11 +88,12 @@ class _MapsPageState extends State<MapsPage> {
   String _query = '';
   bool _starBusy = false;
   bool _locating = false;
+  LatLng? _targetAwal;
 
   @override
   void initState() {
     super.initState();
-    _future = _fetch();
+    _future = _fetchAwal();
     // Login/logout mengubah status favorit (is_starred), jadi data diambil ulang.
     _auth.addListener(_onAuthChanged);
   }
@@ -108,6 +118,29 @@ class _MapsPageState extends State<MapsPage> {
 
   Future<List<TitikKumpul>> _fetch() =>
       _api.fetchTitik(lat: _lokasi?.latitude, lon: _lokasi?.longitude);
+
+  Future<List<TitikKumpul>> _fetchAwal() async {
+    final data = await _fetch();
+    final cocok = _cariTitik(data, widget.titikJemput);
+    if (cocok != null) {
+      _selectedId = cocok.id;
+      _targetAwal = LatLng(cocok.lat, cocok.lon);
+    }
+    return data;
+  }
+
+  TitikKumpul? _cariTitik(List<TitikKumpul> data, String? teks) {
+    final q = teks?.trim().toLowerCase() ?? '';
+    if (q.isEmpty) return null;
+    for (final t in data) {
+      if (t.nama.toLowerCase() == q) return t;
+    }
+    for (final t in data) {
+      final n = t.nama.toLowerCase();
+      if (n.contains(q) || q.contains(n)) return t;
+    }
+    return null;
+  }
 
   void _reload() {
     setState(() {
@@ -336,7 +369,7 @@ class _MapsPageState extends State<MapsPage> {
       children: [
         FlutterMap(
           mapController: _mapController,
-          options: MapOptions(initialCenter: _uiCenter, initialZoom: 15),
+          options: MapOptions(initialCenter: _targetAwal ?? _uiCenter, initialZoom: _targetAwal != null ? 17 : 15),
           children: [
             TileLayer(
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

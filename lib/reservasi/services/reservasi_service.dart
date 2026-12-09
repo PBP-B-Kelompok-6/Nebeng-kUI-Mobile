@@ -9,6 +9,7 @@ import 'package:nebengkui_mobile/profile/services/profile_api_client.dart';
 import 'package:nebengkui_mobile/profile/widgets/profile_login_view.dart';
 import 'package:nebengkui_mobile/reservasi/models/pesan_chat.dart';
 import 'package:nebengkui_mobile/reservasi/models/reservasi.dart';
+import 'package:nebengkui_mobile/maps/maps_page.dart';
 
 /// ============================================================================
 /// INTEGRASI ANTAR-MODUL
@@ -79,35 +80,13 @@ class ReservasiTeamPlaceholder {
     required String destination,
     int? reservasiId,
   }) async {
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.map_outlined, color: Color(0xFF0D7A6B)),
-            SizedBox(width: 8),
-            Expanded(child: Text('Integrasi Halaman Peta')),
-          ],
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => MapsPage(
+          titikJemput: titikJemput,
+          destination: destination,
+          reservasiId: reservasiId,
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Halaman Peta dikerjakan oleh modul Maps. Data rute dari reservasi ini siap diteruskan:',
-            ),
-            const SizedBox(height: 12),
-            Text('• Titik Jemput: $titikJemput'),
-            const SizedBox(height: 4),
-            Text('• Titik Tujuan: ${destination.isEmpty ? '-' : destination}'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup'),
-          ),
-        ],
       ),
     );
   }
